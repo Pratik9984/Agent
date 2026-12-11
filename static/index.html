@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baburao AI Workstation Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">🤖</div>
+                <div class="logo-text">
+                    <h2>Baburao</h2>
+                    <span>AI Desktop Workstation</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <span class="icon">📊</span> Telemetry Dashboard
+                </button>
+                <button class="nav-btn" data-tab="perception">
+                    <span class="icon">👁️</span> Screen Perception
+                </button>
+                <button class="nav-btn" data-tab="windows">
+                    <span class="icon">🪟</span> Open Windows
+                </button>
+                <button class="nav-btn" data-tab="learned">
+                    <span class="icon">🎓</span> Auto-Learned Q&A
+                </button>
+                <button class="nav-btn" data-tab="memory">
+                    <span class="icon">🧠</span> RAG Memory & Facts
+                </button>
+                <button class="nav-btn" data-tab="logs">
+                    <span class="icon">📜</span> Command Logs
+                </button>
+                <button class="nav-btn" data-tab="coderunner">
+                    <span class="icon">💻</span> Code & Macro Runner
+                </button>
+                <button class="nav-btn" data-tab="terminal">
+                    <span class="icon">💬</span> Chat Console
+                </button>
+            </nav>
+            
+            <div class="system-status-card">
+                <div class="status-indicator online"></div>
+                <div class="status-info">
+                    <span id="agent-status-text">Agent Online</span>
+                    <small id="connection-state">WebSocket Connected</small>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="header">
+                <div class="page-title">
+                    <h1 id="tab-title">Telemetry Dashboard</h1>
+                    <p id="tab-subtitle">Real-time CPU/RAM/Battery metrics, latency charts & voice state</p>
+                </div>
+                <div class="header-actions" style="display: flex; gap: 10px;">
+                    <button id="btn-voice-listen" class="btn btn-primary">
+                        🎤 Voice Command
+                    </button>
+                    <button id="btn-stop-speech" class="btn btn-danger">
+                        ⏹ Interrupt Speech
+                    </button>
+                    <button id="btn-stop-execution" class="btn btn-danger" style="background: #dc2626; color: #fff;">
+                        🛑 Abort Execution
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: TELEMETRY DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="dashboard-top-row">
+                    <!-- Voice Avatar Orb Section -->
+                    <div class="card voice-orb-card">
+                        <div class="voice-orb-container">
+                            <div id="voice-orb" class="voice-orb idle">
+                                <div class="orb-core"></div>
+                                <div class="orb-ring ring-1"></div>
+                                <div class="orb-ring ring-2"></div>
+                            </div>
+                        </div>
+                        <div class="voice-orb-status">
+                            <span id="orb-state-label">Agent State: IDLE</span>
+                            <p id="orb-voice-metrics">Silero VAD + Faster-Whisper + Streaming Piper Online</p>
+                        </div>
+                    </div>
+
+                    <!-- 4-Tier Router Inspector Card -->
+                    <div class="card router-inspector-card">
+                        <h3>4-Tier Router Cascade Inspector</h3>
+                        <div class="tier-status-box">
+                            <div class="tier-badge" id="val-tier-badge">Tier 1 (Local Regex)</div>
+                            <div class="latency-box">
+                                <span class="latency-val" id="val-latency">4 ms</span>
+                                <small>Response Latency</small>
+                            </div>
+                        </div>
+                        <div class="tier-breakdown">
+                            <div class="tier-step tier-1 active">T1 Regex (&lt;5ms)</div>
+                            <div class="tier-step tier-2">T2 Brain (&lt;20ms)</div>
+                            <div class="tier-step tier-3">T3 Chroma (&lt;40ms)</div>
+                            <div class="tier-step tier-4">T4 Cloud LLM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Metrics Cards Grid -->
+                <div class="metrics-grid">
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">⚡</span>
+                            <span class="metric-title">CPU Utilization</span>
+                        </div>
+                        <div class="metric-value" id="val-cpu">--%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="bar-cpu" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">🧠</span>
+                            <span class="metric-title">RAM Usage</span>
+                        </div>
+                        <div class="metric-value" id="val-ram">--%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="bar-ram" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">🔋</span>
+                            <span class="metric-title">Battery Level</span>
+                        </div>
+                        <div class="metric-value" id="val-battery">--%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="bar-battery" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">💽</span>
+                            <span class="metric-title">Disk Usage</span>
+                        </div>
+                        <div class="metric-value" id="val-disk">--%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="bar-disk" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time Chart.js Telemetry Line Chart -->
+                <div class="card chart-card">
+                    <h3>Real-Time System Performance Telemetry</h3>
+                    <div class="chart-container">
+                        <canvas id="telemetryChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: SCREEN PERCEPTION -->
+            <section id="tab-perception" class="tab-content">
+                <div class="card screenshot-card">
+                    <div class="screenshot-header">
+                        <h3>Live Screen Perception Preview</h3>
+                        <button id="btn-refresh-screenshot" class="btn btn-primary">📸 Capture Screen Snapshot</button>
+                    </div>
+                    <div class="screenshot-preview-container">
+                        <img id="screenshot-img" src="/api/screenshot" alt="Desktop Screen Capture Preview">
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: OPEN WINDOWS -->
+            <section id="tab-windows" class="tab-content">
+                <div class="card windows-card">
+                    <div class="windows-header">
+                        <h3>Active Open Desktop Windows</h3>
+                        <button id="btn-refresh-windows" class="btn btn-primary">🔄 Refresh List</button>
+                    </div>
+                    <pre id="windows-list" class="code-output">Loading open windows...</pre>
+                </div>
+            </section>
+
+            <!-- TAB 4: AUTO-LEARNED Q&A MAPPINGS -->
+            <section id="tab-learned" class="tab-content">
+                <div class="card learned-list-card">
+                    <div class="windows-header">
+                        <h3>Auto-Learned Q&A Response Patterns</h3>
+                        <button id="btn-refresh-learned" class="btn btn-primary">🔄 Refresh List</button>
+                    </div>
+                    <p class="subtitle">These Q&A patterns were intercepted from Tier 4 Cloud LLM and trained into Tier 2 PyTorch Brain</p>
+                    <ul id="learned-list" class="facts-list">
+                        <li class="loading">Loading learned patterns...</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- TAB 5: MEMORY & FACTS -->
+            <section id="tab-memory" class="tab-content">
+                <div class="card memory-add-card">
+                    <h3>Add New Memory / Fact</h3>
+                    <div class="input-group">
+                        <input type="text" id="fact-input" placeholder="e.g. User's favorite editor is VS Code">
+                        <button id="btn-add-fact" class="btn btn-primary">Remember Fact</button>
+                    </div>
+                </div>
+
+                <div class="card memory-list-card">
+                    <h3>Remembered Facts & Preferences</h3>
+                    <ul id="facts-list" class="facts-list">
+                        <li class="loading">Loading facts...</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- TAB 6: COMMAND LOGS -->
+            <section id="tab-logs" class="tab-content">
+                <div class="card logs-card">
+                    <div class="windows-header">
+                        <h3>Command Execution History Logs</h3>
+                        <button id="btn-refresh-logs" class="btn btn-primary">🔄 Refresh Logs</button>
+                    </div>
+                    <pre id="command-logs-list" class="code-output">Loading command logs...</pre>
+                </div>
+            </section>
+
+            <!-- TAB 7: CODE & MACRO RUNNER -->
+            <section id="tab-coderunner" class="tab-content">
+                <div class="card code-card">
+                    <h3>Python Code Sandbox Execution Playground</h3>
+                    <p class="subtitle">Write Python code to execute safely in AST-validated scratch/ sandbox</p>
+                    <textarea id="code-input" class="code-textarea" rows="8" placeholder="print('Hello from Baburao Code Sandbox!')"></textarea>
+                    <button id="btn-run-code" class="btn btn-primary">Execute Python Code</button>
+                    <div class="output-header">Execution Output Logs:</div>
+                    <pre id="code-output" class="code-output">No execution logs yet.</pre>
+                </div>
+                <div class="card code-card">
+                    <div class="windows-header">
+                        <h3>Desktop GUI Macro Workflows</h3>
+                        <button id="btn-refresh-macros" class="btn btn-primary">🔄 Refresh Macros</button>
+                    </div>
+                    <ul id="macros-list" class="facts-list">
+                        <li class="loading">Loading saved macros...</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- TAB 8: CHAT CONSOLE -->
+            <section id="tab-terminal" class="tab-content">
+                <div class="card chat-card">
+                    <div id="chat-messages" class="chat-messages">
+                        <!-- Loaded automatically from SQLite conversation_history -->
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" id="chat-input" placeholder="Type your command or question (e.g. 'open chrome', 'take screenshot')...">
+                        <button id="btn-chat-voice" class="btn btn-primary" title="Speak a voice command">🎤</button>
+                        <button id="btn-send-chat" class="btn btn-primary">Send</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

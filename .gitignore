@@ -1,0 +1,35 @@
+﻿# API keys and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+chroma_db/
+
+# AI model weights
+*.onnx
+*.pt
+*.pth
+*.safetensors
+neural/weights/
+
+# Temporary files
+.trash_backup/
+*.log
+scratch/
+
+# Editor settings
+.vscode/
+.idea/
